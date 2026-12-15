@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>윤도훈 공주 구하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=Cinzel:wght@600&display=swap" rel="stylesheet">
 <meta name="claude:search" content="가로형 픽셀 아트 오토배틀 탄막 미니게임. 용사 파티 네 명이 자동으로 싸우고, 플레이어는 마왕 체력을 깎을 때마다 영웅의 스펠을 골라 키워요. 탑에 갇힌 공주를 구하는 이야기에 반전 엔딩이 있는 보스 러시 게임이에요.">
 <style>
 :root{--bg:#0b0d16;--panel:#141826f2;--line:#2c3350;--ink:#eef0f8;--mute:#9aa3bf;--gold:#e8c170;--pink:#ff9ad0;--red:#ff7a3c;--blue:#5cc8ff;--green:#7fdc5a;--violet:#b98cff}
@@ -96,6 +97,22 @@ small{color:var(--mute)}
 .bsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px;margin:6px 0;font-size:11px}.bsum>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:3px 6px;border-radius:8px;background:#ffffff0d}.bsum b{color:var(--gold);font-weight:600}.bsum small{opacity:.5}
 .scard .pd{opacity:.7;font-size:11px}.spec{color:#bfe8ff;font-style:normal;font-size:11px;line-height:1.4;display:block;margin-top:3px}.sp .spec{font-size:10.5px}
 html,body{overscroll-behavior:none;touch-action:manipulation}
+.ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:opacity .7s}
+.ttl.leave{opacity:0}
+.tlogo{margin-top:46px;text-align:center;animation:tin 2.4s cubic-bezier(.2,.7,.2,1) both .6s}
+.tlogo h1{margin:4px 0 0;font:800 68px/1.05 'Nanum Myeongjo',serif;letter-spacing:2px;background:linear-gradient(180deg,#fff6d8 0%,#ffd76a 45%,#c27a1f 70%,#ffe9a0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #2a1238) drop-shadow(0 0 18px #ffb84a88) drop-shadow(0 0 40px #7a3cff66)}
+.tsub{display:block;font:800 16px 'Nanum Myeongjo',serif;color:#e8d9ff;letter-spacing:6px;text-shadow:0 0 10px #7a3cff}
+.torn{display:flex;align-items:center;justify-content:center;gap:10px;color:#ffd76a;font-size:14px;margin:8px 0 4px;text-shadow:0 0 8px #ffb84a}.torn i{display:block;width:150px;height:1px;background:linear-gradient(90deg,transparent,#ffd76a)}.torn i:last-child{transform:scaleX(-1)}
+.ten{font:600 13px 'Cinzel',serif;letter-spacing:7px;color:#d8c8f0cc}
+@keyframes tin{from{opacity:0;transform:scale(1.18);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.tpress{position:absolute;bottom:26px;padding:6px 28px;background:radial-gradient(closest-side,#000a,#0000);font:800 18px 'Nanum Myeongjo',serif;color:#fff1c8;letter-spacing:3px;text-shadow:0 0 12px #ffb84a,0 2px 0 #000;animation:tblink 1.8s ease-in-out infinite 3s;opacity:0}
+@keyframes tblink{0%,100%{opacity:.25}50%{opacity:1}}
+.tmenu{position:absolute;bottom:18px;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;max-width:620px}
+.ttl.open .tpress{display:none}.ttl.open .tmenu{display:flex;animation:tin .6s both}.tmenu small{flex-basis:100%;text-align:center}
+.tm{min-width:200px;min-height:44px;padding:8px 22px;font:800 18px 'Nanum Myeongjo',serif;color:#fff1c8;letter-spacing:2px;background:linear-gradient(180deg,#2a1748e6,#120a24e6);border:1px solid #ffd76a99;border-radius:4px;box-shadow:0 0 0 3px #0008,inset 0 0 12px #7a3cff55;cursor:pointer}
+.tm:hover,.tm:focus-visible{border-color:#ffd76a;box-shadow:0 0 0 3px #0008,0 0 16px #ffb84a88,inset 0 0 12px #7a3cff88;outline:none}
+.tmenu small{color:#e6dcffcc;font-size:12px;margin-top:4px;text-shadow:0 1px 2px #000}
+.tcopy{position:absolute;bottom:12px;right:16px;font-size:11px;color:#ffffff66}
 </style>
 </head>
 <body>

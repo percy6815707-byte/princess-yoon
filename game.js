@@ -36,7 +36,7 @@ addEventListener('resize', fit); fit();
 // 시트마다 [가로 칸 수, 세로 칸 수, 한 칸 크기]
 const SHEET = { princess: [2, 2, 128], king: [3, 1, 240], party: [4, 2, 128], apostle: [3, 1, 200], poses: [4, 4, 128], fx: [4, 3, 96] };
 const IMG = {};
-for (const n of ['bg_night', 'princess', 'king', 'party', 'apostle', 'poses', 'fx', 'village', 'ruin', 'ebs']) { const im = new Image(); im.src = `assets/${n}.png`; im.onload = () => IMG[n] = im; }
+for (const n of ['bg_night', 'princess', 'king', 'party', 'apostle', 'poses', 'fx', 'village', 'ruin', 'ebs', 'title']) { const im = new Image(); im.src = `assets/${n}.png`; im.onload = () => IMG[n] = im; }
 function drawCell(name, cx, cy, x, y, h, flip) { // 발(아래 가운데)을 x,y에 맞춰 높이 h로 그려요
   const im = IMG[name]; if (!im) return false; const S = SHEET[name][2];
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (flip) ctx.scale(-1, 1); ctx.imageSmoothingEnabled = false;
@@ -849,11 +849,16 @@ const STORY = {
   last: [['narr', '그리고 세상은 마녀 윤도훈의 것이 되었다.'], ['narr', '그레고르가 왜 망설였는지, 묻는 사람은 아무도 없었다.']],
 };
 function toTitle() {
-  WD = null; G.scene = 'title'; UI.innerHTML = ''; G.witch = 0; TOWER.seal = [1, 1, 1, 1];
-  el(`<div class="cover" style="background:#05060c66;justify-content:flex-end;padding-bottom:70px"><strong>윤도훈 공주 구하기</strong><p>마왕에게 붙잡힌 공주 윤도훈을 구하러 용사 파티가 왔어요.<br><small>싸움은 네 명이 알아서 해요. 마왕 체력을 1/3 깎을 때마다 스펠을 하나씩 골라 파티를 키워 주세요.</small></p>
-    <div class="row"><button class="main" id="go" style="min-width:160px;min-height:46px;font-size:17px">시작하기</button></div>
-    <small>캐릭터 칩을 누르면 멈추고 스펠 정보를 봐요 · PC: 1~4 · 스페이스로 일시정지</small></div>`);
-  $('go').onclick = () => begin(DIFF0);
+  WD = null; G.scene = 'title'; UI.innerHTML = ''; G.witch = 0; TOWER.seal = [1, 1, 1, 1]; TT = { t: 0, motes: [] };
+  el(`<div class="ttl" id="ttl">
+    <div class="tlogo"><small class="tsub">— 봉인된 탑의 전설 —</small><h1>윤도훈 공주 구하기</h1><div class="torn"><i></i>✦<i></i></div><small class="ten">THE LEGEND OF PRINCESS YOON</small></div>
+    <div class="tpress" id="tpress">화면을 눌러 모험을 시작하세요</div>
+    <div class="tmenu" id="tmenu"><button class="tm" id="go">⚔ 새로운 모험</button><button class="tm" id="tsnd">♪ 소리 ${G.sound ? '켜짐' : '꺼짐'}</button><small>싸움은 네 명이 알아서 해요 · 마왕 체력을 1/3 깎을 때마다 스펠을 하나씩 골라 주세요</small></div>
+    <small class="tcopy">탭: 스펠 정보 · PC: 1~4, 스페이스 일시정지</small></div>`);
+  const open = () => { if (!$('ttl') || $('ttl').classList.contains('open')) return; $('ttl').classList.add('open'); sfxInit(); setSound(G.sound); sfx('up'); };
+  $('ttl').onclick = e => { if (!e.target.closest('.tm')) open(); };
+  $('go').onclick = () => { sfx('card'); $('ttl').classList.add('leave'); setTimeout(() => begin(DIFF0), 700); };
+  $('tsnd').onclick = () => { G.sound = !G.sound; setSound(G.sound); $('tsnd').textContent = '♪ 소리 ' + (G.sound ? '켜짐' : '꺼짐'); };
 }
 function begin(d) { sfxInit(); setSound(G.sound); DIFF = d; SK = [{}, {}, {}, {}]; G.rerolls = 3; G.got = {}; ST = { time: 0, swaps: 0, downs: 0, dmg: 0, phases: 0, tries: 1 }; UI.innerHTML = ''; G.scene = 'story'; talk(STORY.open, () => { startBattle(0); say('마왕 체력을 1/3 깎을 때마다 스펠을 하나씩 얻어요', 4000); }); }
 function loseBattle() {
@@ -963,10 +968,29 @@ function drawWitch(dt) {
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + Math.sin(G.t * 6) * 0.2; ctx.drawImage(glow('violet', 40), x - 90, y - 130, 180, 180); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   drawCell('princess', 1, 0, x, y, 84 + Math.min(16, G.witchT * 10));
 }
+// ---------- 타이틀: 키아트가 천천히 다가오고, 빛가루가 날려요 ----------
+let TT = { t: 0, motes: [] };
+function drawTitle() {
+  const t = (TT.t += 1 / 60), im = IMG.title;
+  if (im) { const k = 1.04 + 0.05 * (1 - Math.cos(Math.min(t, 40) / 40 * Math.PI)) / 2, w = W * k, h = H * k; ctx.drawImage(im, (W - w) / 2 - Math.sin(t * 0.05) * 8, (H - h) / 2 - 6, w, h); }
+  else { drawBG(); drawTower(0); }
+  // 위쪽을 어둡게 (로고가 잘 보이게), 아래 비네트
+  let g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05030fcc'); g.addColorStop(0.42, '#05030f22'); g.addColorStop(0.75, '#05030f00'); g.addColorStop(1, '#05030fcc'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.7); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // 빛가루
+  if (TT.motes.length < 70) TT.motes.push({ x: rnd(0, W), y: H + 10, vy: rnd(-28, -10), vx: rnd(-8, 8), r: rnd(0.8, 2.4), c: Math.random() < 0.6 ? '#ffe9a8' : '#c9a4ff', p: rnd(0, 6) });
+  ctx.globalCompositeOperation = 'lighter';
+  for (const m of TT.motes) { m.x += (m.vx + Math.sin(t + m.p) * 6) / 60; m.y += m.vy / 60; const a = 0.4 + 0.4 * Math.sin(t * 3 + m.p); ctx.globalAlpha = a; ctx.fillStyle = m.c; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, TAU); ctx.fill(); ctx.globalAlpha = a * 0.25; ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 4, 0, TAU); ctx.fill(); }
+  TT.motes = TT.motes.filter(m => m.y > -10);
+  // 탑 봉인이 숨쉬듯 빛나요
+  ctx.globalAlpha = 0.25 + 0.15 * Math.sin(t * 1.6); ctx.drawImage(glow('violet', 30), W * 0.74, H * 0.18, 180, 180);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  // 처음 2초는 검은 화면에서 밝아져요
+  if (t < 2.2) { ctx.fillStyle = `rgba(0,0,0,${1 - t / 2.2})`; ctx.fillRect(0, 0, W, H); }
+}
 function drawCalm() { // 타이틀·대화·준비 화면: 탑과 우는 공주, 마왕
-  battleT += 1 / 60; drawBG();
+  battleT += 1 / 60; if (G.scene === 'title') { drawTitle(); return; } drawBG();
   if (G.scene === 'story' || G.scene === 'prep') { K = K.x ? K : { x: 680, y: 200, ph: 0, hp: 1, hit: 0 }; K.x = 640; K.y = 200 + Math.sin(G.t * 0.7) * 10; drawKing(); for (let i = 0; i < 4; i++) (IMG.poses ? drawCell('poses', 0, i, 140 + i * 58, GROUND, 56) : drawCell('party', i, 0, 140 + i * 58, GROUND, 56)); }
   drawTower(0);
-  if (G.scene === 'title') { ctx.globalAlpha = 0.9; drawCell('princess', 0, 1, 480, 300 + Math.sin(G.t * 2) * 4, 240); ctx.globalAlpha = 1; }
 }
 toTitle(); requestAnimationFrame(frame);
